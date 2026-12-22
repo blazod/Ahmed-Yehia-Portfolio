@@ -46,6 +46,31 @@
       color: #e2e8f0;
       font-family: 'Cairo', 'Outfit', sans-serif;
       overflow-x: hidden;
+      isolation: isolate;
+    }
+
+    /* High-visibility animated background, kept behind all page content */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: -35%;
+      z-index: -1;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse at 18% 24%, rgba(124,108,255,.42) 0%, transparent 34%),
+        radial-gradient(ellipse at 78% 28%, rgba(34,211,238,.32) 0%, transparent 32%),
+        radial-gradient(ellipse at 52% 78%, rgba(244,114,182,.28) 0%, transparent 38%),
+        radial-gradient(ellipse at 88% 84%, rgba(59,130,246,.22) 0%, transparent 30%);
+      filter: blur(55px);
+      background-size: 150% 150%;
+      animation: pageAuroraFlow 18s ease-in-out infinite alternate;
+      will-change: transform, background-position;
+    }
+
+    @keyframes pageAuroraFlow {
+      0%   { transform: translate3d(-3%, -2%, 0) rotate(-5deg) scale(1); background-position: 0% 20%; }
+      50%  { transform: translate3d(2%, 2%, 0) rotate(3deg) scale(1.08); background-position: 100% 70%; }
+      100% { transform: translate3d(-1%, 4%, 0) rotate(-2deg) scale(1.04); background-position: 20% 100%; }
     }
 
     html[dir="ltr"] body {
@@ -127,6 +152,58 @@
       100% { transform: translate(-25px, 30px) scale(0.95); }
     }
 
+
+    /* Animated aurora background */
+    .aurora-layer {
+      position: fixed;
+      inset: -22%;
+      z-index: 0;
+      pointer-events: none;
+      opacity: .52;
+      background:
+        radial-gradient(ellipse at 18% 28%, rgba(124,108,255,.25) 0%, transparent 38%),
+        radial-gradient(ellipse at 78% 32%, rgba(34,211,238,.19) 0%, transparent 36%),
+        radial-gradient(ellipse at 52% 82%, rgba(244,114,182,.16) 0%, transparent 40%);
+      filter: blur(28px);
+      transform: translate3d(0,0,0);
+      animation: auroraDrift 26s ease-in-out infinite alternate;
+      will-change: transform, background-position;
+    }
+
+    .particle-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      opacity: .32;
+      background-image:
+        radial-gradient(2px 2px at 12% 22%, rgba(255,255,255,.8) 50%, transparent 100%),
+        radial-gradient(1.5px 1.5px at 74% 18%, rgba(34,211,238,.9) 50%, transparent 100%),
+        radial-gradient(2px 2px at 88% 66%, rgba(255,255,255,.7) 50%, transparent 100%),
+        radial-gradient(1.5px 1.5px at 34% 78%, rgba(244,114,182,.85) 50%, transparent 100%),
+        radial-gradient(1.5px 1.5px at 58% 44%, rgba(124,108,255,.9) 50%, transparent 100%);
+      background-size: 430px 430px, 510px 510px, 390px 390px, 470px 470px, 560px 560px;
+      animation: particleFloat 34s linear infinite;
+    }
+
+    @keyframes auroraDrift {
+      0% { transform: translate3d(-2%, -1%, 0) rotate(-3deg) scale(1); }
+      50% { transform: translate3d(2%, 2%, 0) rotate(2deg) scale(1.08); }
+      100% { transform: translate3d(-1%, 3%, 0) rotate(-2deg) scale(1.03); }
+    }
+
+    @keyframes particleFloat {
+      0% { transform: translate3d(0, 0, 0); }
+      50% { transform: translate3d(12px, -18px, 0); }
+      100% { transform: translate3d(0, 0, 0); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .aurora-layer, .particle-layer, .blob, .avatar-ring::before, .avatar-ring::after {
+        animation: none !important;
+      }
+    }
+
     /* Animated Monogram Ring */
     @keyframes spinRing {
       0% { transform: rotate(0deg); }
@@ -195,13 +272,7 @@
       transform: translateY(0);
     }
 
-    /* Subtle Grid Overlay */
-    .grid-bg {
-      background-image:
-        linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
-      background-size: 48px 48px;
-    }
+
 
     /* Custom Scrollbar */
     ::-webkit-scrollbar { width: 8px; }
@@ -211,40 +282,152 @@
       border-radius: 9999px;
     }
 
-    /* Clean Print Styles for PDF Export */
+    /* CV-focused print layout: A4, clean typography, no website chrome */
+    @page {
+      size: A4;
+      margin: 13mm 14mm;
+    }
     @media print {
-      body {
-        background: #ffffff !important;
-        color: #0f172a !important;
+      html, body {
+        width: 100% !important;
+        min-width: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #fff !important;
+        color: #172033 !important;
+        font-size: 10pt !important;
+        line-height: 1.4 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
       }
-      .blob, .no-print, #toast, #mobileMenu, #certLightbox {
-        display: none !important;
+      body { display: block !important; }
+      .blob, .aurora-layer, .particle-layer, #bgCanvas, .no-print, #toast, #mobileMenu, #certLightbox,
+      header, footer, button, form { display: none !important; }
+      main#top {
+        display: block !important;
+        position: static !important;
+        width: 100% !important;
+        max-width: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
       }
-      .glass {
-        background: #f8fafc !important;
-        border: 1px solid #cbd5e1 !important;
+      main#top > section {
+        display: block !important;
+        width: 100% !important;
+        max-width: none !important;
+        margin: 0 !important;
+        padding: 9pt 0 !important;
+        scroll-margin: 0 !important;
+        break-inside: auto !important;
+      }
+      main#top > section:first-child {
+        padding-top: 0 !important;
+        padding-bottom: 10pt !important;
+        border-bottom: 1.5pt solid #334155 !important;
+      }
+      main#top > section > h2,
+      main#top > section > div > h2 {
+        color: #111827 !important;
+        font-size: 15pt !important;
+        line-height: 1.2 !important;
+        margin: 0 0 7pt !important;
+        padding: 0 !important;
+      }
+      .reveal { opacity: 1 !important; transform: none !important; }
+      .glass, .glass-hover {
+        background: #fff !important;
+        color: #172033 !important;
+        border: 1px solid #d7dee8 !important;
         box-shadow: none !important;
-        color: #0f172a !important;
         backdrop-filter: none !important;
-        break-inside: avoid;
       }
       .text-gradient {
         background: none !important;
-        -webkit-text-fill-color: #1e293b !important;
-        color: #1e293b !important;
+        -webkit-text-fill-color: #111827 !important;
+        color: #111827 !important;
       }
-      .text-slate-200, .text-slate-300, .text-slate-400 {
+      .text-white, .text-slate-100, .text-slate-200,
+      .text-slate-300, .text-slate-400 {
         color: #334155 !important;
       }
-      .text-white {
-        color: #0f172a !important;
+      a { color: #172033 !important; text-decoration: none !important; }
+      /* Header / profile */
+      main#top > section:first-child {
+        display: block !important;
+        text-align: right !important;
       }
-      a { text-decoration: none !important; color: #0f172a !important; }
-      .reveal { opacity: 1 !important; transform: none !important; }
+      main#top > section:first-child > div {
+        max-width: none !important;
+        margin: 0 !important;
+        text-align: right !important;
+      }
+      main#top > section:first-child h1 {
+        font-size: 23pt !important;
+        margin: 0 0 3pt !important;
+      }
+      main#top > section:first-child h2 { font-size: 12pt !important; }
+      main#top > section:first-child p {
+        max-width: none !important;
+        font-size: 9.5pt !important;
+        margin: 5pt 0 !important;
+      }
+      /* Compact professional sections */
+      #experience article, #education article,
+      #projects article, #certificates article,
+      #skills article, #contact article {
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+      }
+      #experience .glass, #education .glass,
+      #projects .glass, #certificates .glass,
+      #skills .glass, #contact .glass {
+        padding: 8pt !important;
+        margin-bottom: 5pt !important;
+        border-radius: 5pt !important;
+      }
+      #experience h3, #education h3, #projects h3,
+      #certificates h3, #skills h3, #contact h3 {
+        color: #111827 !important;
+        font-size: 10.5pt !important;
+      }
+      #experience p, #education p, #projects p,
+      #certificates p, #skills p, #contact p {
+        font-size: 9pt !important;
+        line-height: 1.35 !important;
+      }
+      #experience .relative.space-y-6::before,
+      #experience article > div:first-child { display: none !important; }
+      #experience article { padding-inline-start: 0 !important; margin-bottom: 5pt !important; }
+      #projects .grid, #certificates .grid, #skills .grid,
+      #contact .grid { display: block !important; }
+      #projects article > a:first-child,
+      #projects img, #certificates img { display: none !important; }
+      #projects article { margin-bottom: 5pt !important; }
+      #projects article > div { padding: 0 !important; }
+      #education .grid { display: block !important; }
+      #contact .no-print { display: none !important; }
+      #contactForm { display: none !important; }
+      .bg-emerald-500\/15, .bg-accentPink\/15,
+      .bg-sky-500\/15, .bg-accentCyan\/15 {
+        background: #f1f5f9 !important;
+        border-color: #cbd5e1 !important;
+        color: #334155 !important;
+      }
+      .text-accentPink, .text-accentCyan, .text-sky-400,
+      .text-emerald-300, .text-emerald-400 {
+        color: #334155 !important;
+      }
+      .shadow-xl, .shadow-lg { box-shadow: none !important; }
+      img { max-width: 100% !important; }
     }
   </style>
 </head>
-<body class="relative min-h-screen grid-bg selection:bg-accentPurple/40 selection:text-white">
+<body class="relative min-h-screen selection:bg-accentPurple/40 selection:text-white">
+
+  <!-- Animated Aurora & Canvas Background -->
+  <div class="aurora-layer" aria-hidden="true"></div>
+  <div class="particle-layer" aria-hidden="true"></div>
+  <canvas id="bgCanvas" class="fixed inset-0 w-full h-full pointer-events-none z-0 opacity-70" aria-hidden="true"></canvas>
 
   <!-- Ambient Glow Blobs -->
   <div class="blob blob-1" aria-hidden="true"></div>
@@ -292,14 +475,6 @@
           <span id="langLabel">EN</span>
         </button>
 
-        <button type="button" onclick="window.print()"
-          class="hidden sm:inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-brand text-white text-xs sm:text-sm font-bold shadow-lg shadow-accentPurple/25 hover:opacity-95 hover:scale-[1.02] transition cursor-pointer">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-          </svg>
-          <span data-i18n="nav_print">طباعة CV</span>
-        </button>
-
         <button id="menuBtn" type="button" aria-label="Menu"
           class="md:hidden p-2 rounded-xl glass text-slate-200 hover:text-white cursor-pointer">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -318,9 +493,6 @@
       <a href="#certificates" class="mobile-link block px-4 py-2.5 rounded-xl text-sm text-slate-200 hover:bg-white/10" data-i18n="nav_certificates">الشهادات</a>
       <a href="#skills" class="mobile-link block px-4 py-2.5 rounded-xl text-sm text-slate-200 hover:bg-white/10" data-i18n="nav_skills">المهارات</a>
       <a href="#contact" class="mobile-link block px-4 py-2.5 rounded-xl text-sm text-slate-200 hover:bg-white/10" data-i18n="nav_contact">تواصل</a>
-      <button type="button" onclick="window.print()" class="w-full mt-2 px-4 py-2.5 rounded-xl bg-gradient-brand text-white text-sm font-bold flex items-center justify-center gap-2">
-        <span data-i18n="nav_print">طباعة CV</span>
-      </button>
     </div>
   </header>
 
@@ -335,7 +507,7 @@
         </div>
 
         <div class="space-y-2">
-          <h1 class="text-4xl sm:text-5xl lg:text-6xl font-black leading-tight tracking-tight text-gradient" data-i18n="hero_name">
+          <h1 class="text-4xl sm:text-5xl lg:text-6xl font-black leading-[1.4] py-2 tracking-tight text-gradient" data-i18n="hero_name">
             أحمد يحيى رمضان
           </h1>
           <h2 class="text-lg sm:text-xl lg:text-2xl font-bold text-slate-100">
@@ -348,12 +520,12 @@
         </p>
 
         <div class="flex flex-wrap items-center justify-center lg:justify-start gap-3 pt-2 no-print">
-          <button type="button" onclick="window.print()" class="px-6 py-3 rounded-2xl bg-gradient-brand text-white font-bold text-sm sm:text-base shadow-xl shadow-accentPurple/25 hover:scale-[1.03] transition flex items-center gap-2 cursor-pointer">
+          <a href="https://drive.usercontent.google.com/download?id=19pHjwBDiT5ztPOM4Mi8QEVIDPcssFzSk&amp;export=download&amp;authuser=0" target="_blank" rel="noopener noreferrer" class="px-6 py-3 rounded-2xl bg-gradient-brand text-white font-bold text-sm sm:text-base shadow-xl shadow-accentPurple/25 hover:scale-[1.03] transition flex items-center gap-2">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
             </svg>
             <span data-i18n="hero_cta_cv">تحميل / طباعة CV</span>
-          </button>
+          </a>
 
           <a href="https://youtube.com/@void12-g8d?si=Jp3HtULBVtY_FPRZ" target="_blank" rel="noopener noreferrer"
             class="px-5 py-3 rounded-2xl bg-red-500/15 border border-red-500/40 hover:bg-red-500/25 text-red-300 hover:text-white font-bold text-sm sm:text-base transition flex items-center gap-2">
@@ -596,6 +768,24 @@
         <span class="px-4 py-2 rounded-2xl bg-white/5 border border-white/10 text-slate-200 font-bold tabular-nums text-sm shrink-0">
           2016 – 2020
         </span>
+      </div>
+
+      <div class="glass glass-hover rounded-3xl p-6 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 mt-5 reveal">
+        <div class="flex items-start gap-5">
+          <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-accentCyan to-accentPink flex items-center justify-center text-white shrink-0 shadow-lg shadow-accentCyan/20">
+            <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
+            </svg>
+          </div>
+          <div>
+            <h3 class="text-xl sm:text-2xl font-extrabold text-white" data-i18n="edu2_uni">جامعة حلوان</h3>
+            <p class="text-accentCyan font-semibold text-base mt-1" data-i18n="edu2_degree">دبلومة نظم معلومات إدارية</p>
+            <div class="inline-flex items-center gap-2 mt-3 px-3.5 py-1 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-sm font-bold">
+              <span data-i18n="edu2_gpa">التقدير: جيد (71%)</span>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -864,7 +1054,7 @@
 
           <!-- Email -->
           <div class="glass glass-hover rounded-2xl p-5 flex items-center justify-between gap-3">
-            <a href="mailto:ahmedghost5359@gmail.com" class="flex items-center gap-4 min-w-0">
+            <a href="mailto:Ahmedghost5359@gmail.com" class="flex items-center gap-4 min-w-0">
               <div class="w-11 h-11 rounded-xl bg-accentPurple/15 border border-accentPurple/30 flex items-center justify-center text-accentPurple shrink-0">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
@@ -872,10 +1062,10 @@
               </div>
               <div class="min-w-0">
                 <p class="text-xs text-slate-400" data-i18n="lbl_email">البريد الإلكتروني</p>
-                <p class="text-white font-bold font-outfit text-sm truncate" dir="ltr">ahmedghost5359@gmail.com</p>
+                <p class="text-white font-bold font-outfit text-sm truncate" dir="ltr">Ahmedghost5359@gmail.com</p>
               </div>
             </a>
-            <button type="button" onclick="copyText('ahmedghost5359@gmail.com', 'email')" class="no-print p-2 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 hover:text-white transition cursor-pointer shrink-0" title="Copy Email">
+            <button type="button" onclick="copyText('Ahmedghost5359@gmail.com', 'email')" class="no-print p-2 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 hover:text-white transition cursor-pointer shrink-0" title="Copy Email">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
             </button>
           </div>
@@ -992,7 +1182,7 @@
         hero_name: 'أحمد يحيى رمضان',
         hero_title: 'محاسب مالي | محلل بيانات | صانع محتوى',
         hero_bio: 'محاسب مالي ومحلل بيانات خريج كلية التجارة – جامعة القاهرة، أمتلك خبرة عملية في المحاسبة العامة، مراقبة المخزون، حسابات الموردين والمدفوعات، وتحليل البيانات وإعداد التقارير المالية، إلى جانب شغفي بصناعة المحتوى والبرمجة والتصميم الجرافيكي ومونتاج الفيديو.',
-        hero_cta_cv: 'تحميل / طباعة CV',
+        hero_cta_cv: 'تحميل السيرة الذاتية',
         hero_cta_yt: 'قناة اليوتيوب (Void12)',
         stat_degree: 'بكالوريوس محاسبة – جامعة القاهرة',
         stat_exp: '5 محطات خبرة مهنية',
@@ -1035,6 +1225,9 @@
         edu_uni: 'جامعة القاهرة',
         edu_degree: 'بكالوريوس التجارة – شعبة المحاسبة',
         edu_gpa: 'التقدير العام: جيد (75%)',
+        edu2_uni: 'جامعة حلوان',
+        edu2_degree: 'دبلومة نظم معلومات إدارية',
+        edu2_gpa: 'التقدير: جيد (71%)',
         sec_cert_kicker: 'التطوير المهني',
         sec_cert_title: 'معرض الشهادات المعتمدة',
         cert_hint: 'اضغط على أي شهادة لعرضها بالحجم الكامل',
@@ -1102,7 +1295,7 @@
         hero_name: 'Ahmed Yehia Ramadan',
         hero_title: 'Financial Accountant | Data Analyst | Content Creator',
         hero_bio: 'Dedicated Financial Accountant and Data Analyst graduated from Cairo University (Accounting). Experienced in general accounting, stock control, accounts payable, data analysis, and financial reporting—alongside content creation, programming, graphic design, and video editing.',
-        hero_cta_cv: 'Download / Print CV',
+        hero_cta_cv: 'Download CV',
         hero_cta_yt: 'YouTube Channel (Void12)',
         stat_degree: 'Bachelor of Accounting – Cairo Univ',
         stat_exp: '5 Experience Roles',
@@ -1145,6 +1338,9 @@
         edu_uni: 'Cairo University',
         edu_degree: 'Bachelor Degree in Accounting Field',
         edu_gpa: 'GPA: Good (75%)',
+        edu2_uni: 'Helwan University',
+        edu2_degree: 'Diploma in Management Information Systems',
+        edu2_gpa: 'Grade: Good (71%)',
         sec_cert_kicker: 'Professional Development',
         sec_cert_title: 'Certificates Gallery',
         cert_hint: 'Click any certificate to view it full size',
@@ -1360,6 +1556,77 @@
       { threshold: 0.1 }
     );
     document.querySelectorAll('.reveal').forEach((el) => observer.observe(el));
+  </script>
+
+  <script>
+    (function () {
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const canvas = document.getElementById('bgCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      let w, h, particles;
+      const colors = ['rgba(124, 108, 255, ', 'rgba(34, 211, 238, ', 'rgba(244, 114, 182, '];
+
+      function resize() {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+      }
+
+      function init() {
+        resize();
+        const count = Math.min(48, Math.floor((w * h) / 28000));
+        particles = Array.from({ length: count }, () => ({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          r: Math.random() * 2.4 + 0.8,
+          vx: (Math.random() - 0.5) * 0.45,
+          vy: (Math.random() - 0.5) * 0.45,
+          alpha: Math.random() * 0.55 + 0.25,
+          color: colors[Math.floor(Math.random() * colors.length)],
+        }));
+      }
+
+      function draw() {
+        ctx.clearRect(0, 0, w, h);
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          if (p.x < -10) p.x = w + 10;
+          if (p.x > w + 10) p.x = -10;
+          if (p.y < -10) p.y = h + 10;
+          if (p.y > h + 10) p.y = -10;
+
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = p.color + p.alpha + ')';
+          ctx.shadowBlur = 12;
+          ctx.shadowColor = p.color + '0.8)';
+          ctx.fill();
+          ctx.shadowBlur = 0;
+
+          for (let j = i + 1; j < particles.length; j++) {
+            const p2 = particles[j];
+            const dx = p.x - p2.x;
+            const dy = p.y - p2.y;
+            const dist = Math.hypot(dx, dy);
+            if (dist < 130) {
+              ctx.beginPath();
+              ctx.moveTo(p.x, p.y);
+              ctx.lineTo(p2.x, p2.y);
+              ctx.strokeStyle = p.color + (0.14 * (1 - dist / 130)).toFixed(3) + ')';
+              ctx.lineWidth = 0.8;
+              ctx.stroke();
+            }
+          }
+        }
+        requestAnimationFrame(draw);
+      }
+
+      window.addEventListener('resize', resize);
+      init();
+      draw();
+    })();
   </script>
 </body>
 </html>
